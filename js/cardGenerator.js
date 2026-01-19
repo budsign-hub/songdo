@@ -240,6 +240,95 @@ async function downloadAllCards() {
 }
 
 /**
+ * 폴더에 개별 파일로 저장 (File System Access API 사용)
+ */
+async function saveCardsToFolder() {
+    if (generatedCards.length === 0) {
+        alert('생성된 카드가 없습니다.');
+        return;
+    }
+
+    // 브라우저 지원 여부 확인
+    if (!('showDirectoryPicker' in window)) {
+        alert(
+            '이 기능은 Chrome 86+ 또는 Edge 86+ 브라우저에서만 지원됩니다.\n\n' +
+            '현재 브라우저에서는 "ZIP 다운로드" 기능을 사용해주세요.\n\n' +
+            '지원 브라우저:\n' +
+            '✓ Chrome 86 이상\n' +
+            '✓ Edge 86 이상\n' +
+            '✗ Firefox (미지원)\n' +
+            '✗ Safari (미지원)'
+        );
+        return;
+    }
+
+    try {
+        // 사용자에게 폴더 선택 요청
+        log('폴더 선택 대화상자를 열었습니다...', 'info');
+        const directoryHandle = await window.showDirectoryPicker({
+            mode: 'readwrite',
+            startIn: 'downloads'
+        });
+
+        log(`선택된 폴더: ${directoryHandle.name}`, 'info');
+        log(`${generatedCards.length}개 파일 저장 시작...`, 'info');
+
+        let successCount = 0;
+        let failCount = 0;
+
+        // 각 카드를 개별 파일로 저장
+        for (let i = 0; i < generatedCards.length; i++) {
+            const card = generatedCards[i];
+            
+            try {
+                // 파일 생성
+                const fileHandle = await directoryHandle.getFileHandle(card.filename, {
+                    create: true
+                });
+
+                // 파일에 데이터 쓰기
+                const writable = await fileHandle.createWritable();
+                await writable.write(card.blob);
+                await writable.close();
+
+                successCount++;
+                log(`✓ 저장 완료: ${card.filename}`, 'success');
+
+                // 진행 상황 업데이트
+                const percent = Math.round(((i + 1) / generatedCards.length) * 100);
+                updateProgress(i + 1, generatedCards.length);
+
+            } catch (error) {
+                failCount++;
+                log(`✗ 저장 실패: ${card.filename} - ${error.message}`, 'error');
+            }
+
+            // UI 업데이트를 위한 짧은 대기
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+
+        log('===== 폴더 저장 완료 =====', 'info');
+        log(`성공: ${successCount}건 | 실패: ${failCount}건`, 'info');
+        
+        alert(
+            `폴더에 파일 저장이 완료되었습니다!\n\n` +
+            `저장 위치: ${directoryHandle.name}\n` +
+            `성공: ${successCount}건\n` +
+            `실패: ${failCount}건`
+        );
+
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            log('폴더 선택이 취소되었습니다.', 'warning');
+        } else {
+            console.error('폴더 저장 오류:', error);
+            log(`폴더 저장 오류: ${error.message}`, 'error');
+            alert('폴더 저장 중 오류가 발생했습니다.\n' + error.message);
+        }
+    }
+}
+
+/**
  * 개별 카드 미리보기 (선택사항)
  */
 function previewCard(index) {
