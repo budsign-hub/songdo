@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR 코드 생성기</title>
+    <link rel="stylesheet" href="css/qr-style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>QR 코드 생성기</h1>
+            <p class="subtitle">텍스트, URL, 연락처 등 다양한 내용을 QR 코드로 변환하세요</p>
+        </header>
+
+        <main>
+            <section class="card">
+                <div class="card-header">
+                    <h2>내용 입력</h2>
+                    <div class="tabs">
+                        <button class="tab active" data-tab="text">텍스트 / URL</button>
+                        <button class="tab" data-tab="wifi">Wi-Fi</button>
+                        <button class="tab" data-tab="contact">연락처</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- 텍스트/URL 탭 -->
+                    <div class="tab-content active" id="textTab">
+                        <textarea id="textInput" rows="4" placeholder="QR 코드로 변환할 텍스트 또는 URL을 입력하세요..."></textarea>
+                    </div>
+
+                    <!-- Wi-Fi 탭 -->
+                    <div class="tab-content" id="wifiTab">
+                        <div class="form-group">
+                            <label for="wifiSsid">네트워크 이름 (SSID)</label>
+                            <input type="text" id="wifiSsid" placeholder="Wi-Fi 이름">
+                        </div>
+                        <div class="form-group">
+                            <label for="wifiPassword">비밀번호</label>
+                            <input type="text" id="wifiPassword" placeholder="Wi-Fi 비밀번호">
+                        </div>
+                        <div class="form-group">
+                            <label for="wifiEncryption">암호화 방식</label>
+                            <select id="wifiEncryption">
+                                <option value="WPA">WPA/WPA2</option>
+                                <option value="WEP">WEP</option>
+                                <option value="nopass">없음 (개방형)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 연락처 탭 -->
+                    <div class="tab-content" id="contactTab">
+                        <div class="form-group">
+                            <label for="contactName">이름</label>
+                            <input type="text" id="contactName" placeholder="홍길동">
+                        </div>
+                        <div class="form-group">
+                            <label for="contactPhone">전화번호</label>
+                            <input type="tel" id="contactPhone" placeholder="010-1234-5678">
+                        </div>
+                        <div class="form-group">
+                            <label for="contactEmail">이메일</label>
+                            <input type="email" id="contactEmail" placeholder="example@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="contactOrg">소속</label>
+                            <input type="text" id="contactOrg" placeholder="회사/조직명">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>옵션</h2>
+                </div>
+                <div class="card-body options-grid">
+                    <div class="form-group">
+                        <label for="qrSize">크기 (px)</label>
+                        <select id="qrSize">
+                            <option value="200">200 x 200</option>
+                            <option value="300" selected>300 x 300</option>
+                            <option value="400">400 x 400</option>
+                            <option value="500">500 x 500</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="qrFgColor">전경색</label>
+                        <input type="color" id="qrFgColor" value="#000000">
+                    </div>
+                    <div class="form-group">
+                        <label for="qrBgColor">배경색</label>
+                        <input type="color" id="qrBgColor" value="#ffffff">
+                    </div>
+                    <div class="form-group">
+                        <label for="qrErrorLevel">오류 보정 수준</label>
+                        <select id="qrErrorLevel">
+                            <option value="L">Low (7%)</option>
+                            <option value="M" selected>Medium (15%)</option>
+                            <option value="Q">Quartile (25%)</option>
+                            <option value="H">High (30%)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <div class="generate-section">
+                <button class="btn btn-primary btn-large" id="generateBtn" onclick="generateQR()">
+                    QR 코드 생성
+                </button>
+            </div>
+
+            <section class="card result-card hidden" id="resultSection">
+                <div class="card-header">
+                    <h2>생성 결과</h2>
+                </div>
+                <div class="card-body result-body">
+                    <div id="qrCanvas"></div>
+                    <div class="download-buttons">
+                        <button class="btn btn-success" onclick="downloadQR('png')">PNG 다운로드</button>
+                        <button class="btn btn-secondary" onclick="downloadQR('svg')">SVG 다운로드</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p><a href="index.html">연간이용권 생성기</a> | QR 코드 생성기 v1.0</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+    <script src="js/qrGenerator.js"></script>
+</body>
+</html>
